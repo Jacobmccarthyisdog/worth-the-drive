@@ -10,7 +10,7 @@ Use Node 22 or later. Run `npm ci` and `npm run dev`. The app displays live NWS 
 
 Forecasts come from the [National Weather Service API](https://www.weather.gov/documentation/services-web-api). Resort report links point to each official source. Google Routes is queried server-side for a 6 AM Denver departure when configured; route results are never persisted. The score uses official 24-hour snow (40%), next-day forecast snow (25%), weather (15%), open terrain (10%), and SNOTEL snow depth change (10%). At least 75% coverage, a verified resort report, a forecast, and a route under four hours are required for ranking.
 
-Run `db/schema.sql` against a Neon Postgres database, then configure `DATABASE_URL` and `CRON_SECRET` in Vercel to enable the hourly refresh job. `/api/refresh` accepts only `Authorization: Bearer <CRON_SECRET>`.
+Run `db/schema.sql` against a Neon Postgres database, then configure `DATABASE_URL` and `CRON_SECRET` in Vercel to enable the daily refresh job at 12:10 UTC. `/api/refresh` accepts only `Authorization: Bearer <CRON_SECRET>`.
 
 ## Status
 
