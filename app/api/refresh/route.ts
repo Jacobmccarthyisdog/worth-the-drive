@@ -4,9 +4,10 @@ import { getConditions } from "@/lib/conditions";
 import { database } from "@/lib/db";
 
 export async function GET(request:Request){
-  if(!process.env.CRON_SECRET || request.headers.get("authorization")!==`Bearer ${process.env.CRON_SECRET}`) return new Response("Unauthorized",{status:401});
+  if(!process.env.CRON_SECRET) return Response.json({status:"disabled",reason:"CRON_SECRET is not configured"});
+  if(request.headers.get("authorization")!==`Bearer ${process.env.CRON_SECRET}`) return new Response("Unauthorized",{status:401});
   const sql=database();
-  if(!sql) return Response.json({error:"DATABASE_URL is not configured"},{status:503});
+  if(!sql) return Response.json({status:"disabled",reason:"DATABASE_URL is not configured"});
   const lock=await sql`insert into job_leases (name,expires_at) values ('refresh',now()+interval '10 minutes') on conflict (name) do update set expires_at=excluded.expires_at where job_leases.expires_at<now() returning name`;
   if(!lock.length) return Response.json({status:"already running"});
   let runId:number|undefined;

@@ -22,7 +22,10 @@ async function nwsJson(url:string):Promise<any>{
 function nextMountainDay(){
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const [y,m,d]=today.split("-").map(Number);
-  return new Date(Date.UTC(y,m-1,d+1,13)).toISOString();
+  const midday=new Date(Date.UTC(y,m-1,d+1,12));
+  const zone=new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",timeZoneName:"shortOffset"}).formatToParts(midday).find(part=>part.type==="timeZoneName")?.value??"GMT-7";
+  const offset=Number(zone.match(/GMT([+-]\d+)/)?.[1]??-7);
+  return new Date(Date.UTC(y,m-1,d+1,6-offset)).toISOString();
 }
 function targetDay(){return nextMountainDay().slice(0,10)}
 function inDenverDay(iso:string){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(iso))===targetDay()}
